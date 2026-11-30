@@ -30,4 +30,5 @@ export const env = parsed.data;
 const vercelHosts = [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean).map((h) => `https://${h}`);
 const prodHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const siteUrl = (env.SITE_URL ?? (prodHost ? `https://${prodHost}` : env.CLIENT_ORIGINS.split(',')[0]!.replace(/^\*$/, ''))).trim().replace(/\/$/, '');
-export const clientOrigins = [...env.CLIENT_ORIGINS.split(',').map((s) => s.trim()), ...vercelHosts]; // same-origin POSTs send an Origin header too
+// SITE_URL (the public storefront) is always allowed too, so setting it once is enough; same-origin POSTs send an Origin header.
+export const clientOrigins = [...new Set([...env.CLIENT_ORIGINS.split(',').map((s) => s.trim()), ...vercelHosts, ...(siteUrl ? [siteUrl] : [])])];

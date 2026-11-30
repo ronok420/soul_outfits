@@ -140,3 +140,7 @@ html.lenis, html.lenis body { height: auto; }
   font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1;
   box-shadow: 0 0 0 1px rgb(243 239 232 / 0.25); transition: opacity 0.12s linear; white-space: nowrap;
 }
+
+/* Hero headline: big on tablets (single column), tuned for the split layout on desktop. Defined after .display-xl so it wins. */
+.hero-title { font-size: clamp(3rem, 10.5vw, 6.5rem); }
+@media (min-width: 1024px) { .hero-title { font-size: clamp(3rem, 7.2vw, 7.5rem); } }

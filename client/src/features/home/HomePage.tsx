@@ -36,18 +36,18 @@ export default function HomePage() {
   return (
     <>
       {/* HERO: split light / dark */}
-      <section className="relative grid min-h-[calc(100dvh-6.5rem)] lg:grid-cols-[1.05fr_1fr]" aria-label="Introduction">
-        <div className="relative z-10 flex flex-col justify-between px-4 pb-10 pt-10 lg:px-10 lg:pb-14 lg:pt-16">
+      <section className="relative grid lg:min-h-[calc(100dvh-6.5rem)] lg:grid-cols-[1.05fr_1fr]" aria-label="Introduction">
+        <div className="relative z-10 flex flex-col gap-8 px-4 pb-10 pt-8 sm:px-8 sm:pt-12 md:gap-10 lg:justify-between lg:gap-0 lg:px-10 lg:pb-14 lg:pt-16">
           <p className="label-caps text-muted">Soul Outfits &nbsp;/&nbsp; Menswear, Dhaka</p>
-          <div className="py-10 lg:py-0">
-            <SplitLines className="display-xl" style={{ fontSize: 'clamp(3rem, 7.2vw, 7.5rem)' }} lines={['Made for', 'the man who', <><em className="text-accent">doesn't</em> need</>, 'to shout.']} />
+          <div className="py-2 lg:py-0">
+            <SplitLines className="display-xl hero-title" lines={['Made for', 'the man who', <><em className="text-accent">doesn't</em> need</>, 'to shout.']} />
           </div>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:max-w-md lg:flex-col lg:items-start">
             <p className="max-w-xs text-[1.0625rem] leading-relaxed text-muted">Heavyweight sweatshirts and brushed checks. Cut clean, built to last. Pay when it arrives.</p>
             <Magnetic><Link to="/shop"><Button size="lg" variant="primary">Shop the collection</Button></Link></Magnetic>
           </div>
         </div>
-        <div className="relative bg-ink">
+        <div className="relative aspect-[4/5] overflow-hidden bg-ink sm:aspect-[5/4] md:aspect-[4/3] lg:aspect-auto">
           {slide?.image ? (
             <Link to={slide.link || '/shop'} aria-label={slide.headline} className="absolute inset-0 block" data-cursor="View"><Settle className="size-full"><img src={assetUrl(slide.image)} alt={slide.headline} className="size-full object-cover object-[50%_30%]" fetchPriority="high" /></Settle></Link>
           ) : hero ? (
