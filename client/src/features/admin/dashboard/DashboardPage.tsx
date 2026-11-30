@@ -6,7 +6,7 @@ import { AlertTriangle } from 'lucide-react';
 import { api } from '@/shared/lib/apiClient';
 import { formatPrice } from '@/shared/lib/formatPrice';
 import { cn } from '@/shared/lib/cn';
-import { Skeleton } from '@/shared/ui';
+import { ErrorState, Skeleton } from '@/shared/ui';
 import { Card, Empty, PageHeader, StatusBadge, fmtDate } from '../ui';
 
 interface Summary { range: string; revenue: number; orders: number; aov: number; pending: number; byStatus: Record<string, number>; daily: { date: string; revenue: number; orders: number }[]; topProducts: { name: string; units: number; revenue: number }[]; latest: any[]; lowStock: { name: string; color: string; size: string; stock: number }[] }
@@ -24,7 +24,7 @@ function fillDays(daily: Summary['daily'], days: number) {
 
 export default function DashboardPage() {
   const [range, setRange] = useState<'today' | '7d' | '30d'>('7d');
-  const { data, isLoading } = useQuery({ queryKey: ['admin', 'summary', range], refetchInterval: 60_000, queryFn: async () => (await api.get<Summary>(`/admin/analytics/summary?range=${range}`)).data });
+  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['admin', 'summary', range], refetchInterval: 60_000, queryFn: async () => (await api.get<Summary>(`/admin/analytics/summary?range=${range}`)).data });
   const days = range === 'today' ? 1 : range === '30d' ? 30 : 7;
   const series = data ? fillDays(data.daily, Math.max(days, 2)) : [];
   const max = Math.max(...series.map((s) => s.revenue), 0);
@@ -33,6 +33,7 @@ export default function DashboardPage() {
     { l: 'Orders', v: data?.orders ?? '', note: `${data?.byStatus.cancelled ?? 0} cancelled` },
     { l: 'Avg. order', v: data ? formatPrice(data.aov) : '', note: 'revenue / orders' },
   ];
+  if (isError) return <ErrorState title="Could not load the dashboard." message="The server did not accept the request. Your orders are safe in the database. Sign in again, or check the API connection." onRetry={() => refetch()} />;
   return (
     <>
       <PageHeader title="Dashboard" sub="How the shop is doing">
