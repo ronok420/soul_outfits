@@ -16,6 +16,7 @@ interface Props { product: Product; priority?: boolean; className?: string; rati
 
 export function ProductCard({ product: p, priority, className, ratio = '4/5', index }: Props) {
   const [vi, setVi] = useState(0);
+  const [hot, setHot] = useState(false); // the on-body photo is only downloaded once the card is hovered/focused
   const imgBox = useRef<HTMLDivElement>(null);
   const v = p.variants[vi] ?? p.variants[0];
   const main = mainImage(v);
@@ -32,12 +33,12 @@ export function ProductCard({ product: p, priority, className, ratio = '4/5', in
     toast(`${p.name} (${size}) added`);
   };
   return (
-    <article className={cn('group relative', className)}>
+    <article className={cn('group relative', className)} onPointerEnter={() => setHot(true)} onFocus={() => setHot(true)}>
       <div className="relative">
         <Link to={`/product/${p.slug}`} state={{ vi }} className="block" aria-label={p.name} data-cursor="View" onPointerEnter={preloadProduct} onFocus={preloadProduct} onClick={() => markFlip(p.slug, imgBox.current)}>
           <div ref={imgBox} className="relative overflow-hidden rounded-xs bg-surface" style={{ aspectRatio: ratio }}>
             <Pic image={main} ratio={ratio} sizes="(min-width:1024px) 25vw, 50vw" eager={priority} className="absolute inset-0" />
-            {live && <Pic image={live} ratio={ratio} sizes="(min-width:1024px) 25vw, 50vw" className="absolute inset-0 hidden opacity-0 transition-opacity duration-500 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100" />}
+            {live && hot && <Pic image={live} ratio={ratio} sizes="(min-width:1024px) 25vw, 50vw" className="absolute inset-0 hidden opacity-0 transition-opacity duration-500 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100" />}
           </div>
         </Link>
         <div className="pointer-events-none absolute left-2 top-2 flex gap-1.5">
