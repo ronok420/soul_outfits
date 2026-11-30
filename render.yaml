@@ -12,7 +12,7 @@ services:
       - { key: NODE_ENV, value: production }
       - { key: NODE_VERSION, value: 22 }
       - { key: MONGODB_URI, sync: false }
-      - { key: CLIENT_ORIGINS, sync: false }      # e.g. https://soul-outfits.vercel.app
+      - { key: CLIENT_ORIGINS, value: "*" }       # any site may call the API, never with cookies. Use explicit URLs only if you skip the /api proxy
       - { key: SITE_URL, sync: false }            # same as the storefront URL
       - { key: JWT_ACCESS_SECRET, generateValue: true }
       - { key: JWT_REFRESH_SECRET, generateValue: true }

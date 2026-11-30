@@ -92,8 +92,8 @@ Option 2 (manual): **New, Web Service**, pick the repo and set:
 | `MONGODB_URI` | the Atlas string from step 2.4 |
 | `JWT_ACCESS_SECRET` | 64 random hex characters (`openssl rand -hex 32`) |
 | `JWT_REFRESH_SECRET` | another, different 64 hex characters |
-| `CLIENT_ORIGINS` | `https://YOUR-SITE.netlify.app` (fill in after step 5; no trailing slash) |
-| `SITE_URL` | the same Netlify URL |
+| `CLIENT_ORIGINS` | `*` (recommended with the Netlify `/api` proxy: nothing to keep in sync, and cookies are never exposed to other sites). Stricter alternative: `https://YOUR-SITE.netlify.app` (exact, no trailing slash) |
+| `SITE_URL` | `https://YOUR-SITE.netlify.app` (used for the sitemap) |
 | `COOKIE_SECURE` | `true` |
 | `COOKIE_SAMESITE` | `lax` (the storefront proxies `/api`, see 5.3) |
 | `STORAGE_PROVIDER` | `cloudinary` |
@@ -166,10 +166,10 @@ Netlify rebuilds on every push to `main`.
 ### 5.3 Why the proxy matters
 Browsers block "third-party cookies". If the storefront (`netlify.app`) called the API on a different domain (`onrender.com`) directly, the admin login cookie would be blocked in Safari, Brave and strict Chrome/Firefox, and **admin login would fail for you or your staff**. With the rules above the browser only talks to `yourstore.netlify.app`; Netlify forwards `/api/...` to Render. Same domain, so cookies just work, and `COOKIE_SAMESITE=lax` is enough.
 
-(If you ever skip the proxy: set `VITE_API_URL` to the full API URL, `VITE_ASSET_URL` to the API origin, `COOKIE_SAMESITE=none` and `COOKIE_SECURE=true`. Expect login problems in browsers that block third-party cookies.)
+(If you ever skip the proxy: set `VITE_API_URL` to the full API URL, `VITE_ASSET_URL` to the API origin, `COOKIE_SAMESITE=none`, `COOKIE_SECURE=true` and **list the site URL in `CLIENT_ORIGINS`** (`*` is not allowed in that mode). Expect login problems in browsers that block third-party cookies.)
 
 ### 5.4 Finish wiring
-1. Back on Render, set `CLIENT_ORIGINS` and `SITE_URL` to `https://YOUR-SITE.netlify.app`. Save (the service restarts).
+1. Back on Render, set `SITE_URL` to `https://YOUR-SITE.netlify.app` (and `CLIENT_ORIGINS` too if you chose the strict list instead of `*`). Save (the service restarts).
 2. Edit `client/public/robots.txt`: change `YOUR-DOMAIN` in the `Sitemap:` line to your Netlify host name. Commit and push.
 3. Open your site. The home page should show products. Open `/admin` and sign in.
 
@@ -213,7 +213,7 @@ PORT=4000
 MONGODB_URI=<Atlas string, step 2.4>
 JWT_ACCESS_SECRET=<openssl rand -hex 32>
 JWT_REFRESH_SECRET=<openssl rand -hex 32>
-CLIENT_ORIGINS=https://<PUBLIC_IP>.sslip.io
+CLIENT_ORIGINS=*
 SITE_URL=https://<PUBLIC_IP>.sslip.io
 COOKIE_SECURE=true
 COOKIE_SAMESITE=lax
@@ -307,7 +307,7 @@ Route B also: copy `/home/ubuntu/soul-uploads` (`scp -r` to your computer). Rout
 | Site loads but no products / "Something slipped" | API down or `_redirects` still says `YOUR-API`. Check the API `/api/v1/health` directly and 5.2 |
 | `db: false` in health, or deploy crash "Could not connect to any servers" | Atlas Network Access missing `0.0.0.0/0` (or your server IP), wrong password, or cluster paused |
 | Admin login works then logs out / loops | Cookie issue: you skipped the proxy. Use the `/api` proxy (5.3), `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax` |
-| `CORS` error in the browser console | `CLIENT_ORIGINS` must exactly equal the site URL (https, no trailing slash). Redeploy the API after changing it |
+| `CORS` error or 403 `ORIGIN_NOT_ALLOWED` | Set `CLIENT_ORIGINS=*` (works with the proxy setup), or make the list exactly equal the site URL (https, no trailing slash). `*` is refused together with `COOKIE_SAMESITE=none` because that would let other sites use your admin cookie |
 | Photos missing | Route A: `STORAGE_PROVIDER=cloudinary` and a valid `CLOUDINARY_URL`; re-run the import against production. Route B: check `UPLOAD_DIR` and the Caddy `/uploads/*` rule |
 | Admin photo upload fails or times out | Free server is slow or hit the proxy time limit. Use a smaller photo, or import from your computer |
 | Deploy log says out of memory | Free instance has ~512 MB. Avoid uploading several large photos at once |

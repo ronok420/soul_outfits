@@ -17,13 +17,13 @@ const schema = z.object({
   PUBLIC_BASE_URL: z.string().default('http://localhost:4000'),
 });
 
-const parsed = schema.refine((e) => !process.env.VERCEL || e.STORAGE_PROVIDER === 'cloudinary', { message: 'On Vercel set STORAGE_PROVIDER=cloudinary (the function disk is read-only and temporary)' }).refine((e) => e.STORAGE_PROVIDER !== 'cloudinary' || !!e.CLOUDINARY_URL, { message: 'CLOUDINARY_URL is required when STORAGE_PROVIDER=cloudinary' }).safeParse(process.env);
+const parsed = schema.refine((e) => !(e.CLIENT_ORIGINS.split(',').map((x) => x.trim()).includes('*') && e.COOKIE_SAMESITE === 'none'), { message: 'CLIENT_ORIGINS=* cannot be combined with COOKIE_SAMESITE=none. List your site URL(s) explicitly, or proxy /api and use lax.' }).refine((e) => !process.env.VERCEL || e.STORAGE_PROVIDER === 'cloudinary', { message: 'On Vercel set STORAGE_PROVIDER=cloudinary (the function disk is read-only and temporary)' }).refine((e) => e.STORAGE_PROVIDER !== 'cloudinary' || !!e.CLOUDINARY_URL, { message: 'CLOUDINARY_URL is required when STORAGE_PROVIDER=cloudinary' }).safeParse(process.env);
 if (!parsed.success) {
-  console.error('Invalid environment:', parsed.error.flatten().fieldErrors);
+  console.error('Invalid environment:', JSON.stringify(parsed.error.flatten(), null, 1));
   process.exit(1);
 }
 export const env = parsed.data;
 const vercelHosts = [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean).map((h) => `https://${h}`);
 const prodHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-export const siteUrl = (env.SITE_URL ?? (prodHost ? `https://${prodHost}` : env.CLIENT_ORIGINS.split(',')[0]!)).trim().replace(/\/$/, '');
+export const siteUrl = (env.SITE_URL ?? (prodHost ? `https://${prodHost}` : env.CLIENT_ORIGINS.split(',')[0]!.replace(/^\*$/, ''))).trim().replace(/\/$/, '');
 export const clientOrigins = [...env.CLIENT_ORIGINS.split(',').map((s) => s.trim()), ...vercelHosts]; // same-origin POSTs send an Origin header too

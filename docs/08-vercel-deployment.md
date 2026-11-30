@@ -75,13 +75,13 @@ STORAGE_PROVIDER=cloudinary
 CLOUDINARY_URL=cloudinary://<key>:<secret>@<cloud-name>
 COOKIE_SECURE=true
 COOKIE_SAMESITE=lax
-CLIENT_ORIGINS=https://soul-outfits.vercel.app
+CLIENT_ORIGINS=*
 SITE_URL=https://soul-outfits.vercel.app
 VITE_API_URL=/api/v1
 VITE_ASSET_URL=
 VITE_SITE_URL=https://soul-outfits.vercel.app
 ```
-   - Replace `soul-outfits.vercel.app` with the real production URL Vercel gives you (shown after the first deploy; if it differs, edit the three URL variables and **redeploy**). Add your custom domain later, comma separated, in `CLIENT_ORIGINS`.
+   - Replace `soul-outfits.vercel.app` with the real production URL Vercel gives you (shown after the first deploy; if it differs, edit the three URL variables and **redeploy**). `CLIENT_ORIGINS=*` means you never have to list domains.
    - Vercel also supplies `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`; the API trusts those hosts automatically (so preview deployments work).
    - Leave `VITE_ASSET_URL` empty. `VITE_*` values are read at **build** time, so changing them needs a redeploy.
    - Each service is built separately, but the project environment variables are shared by both.

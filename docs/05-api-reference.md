@@ -1,6 +1,6 @@
 # 5. API reference
 
-Base URL `http://localhost:4000/api/v1`. Replies: `{ "success": true, "data": ..., "meta": ... }` or `{ "success": false, "error": { "code", "message", "details?" } }`.
+Base URL `http://localhost:4000/api/v1`. CORS: `CLIENT_ORIGINS=*` allows any site without credentials; a comma-separated list allows only those sites, with cookies. Replies: `{ "success": true, "data": ..., "meta": ... }` or `{ "success": false, "error": { "code", "message", "details?" } }`.
 Admin routes need the `so_access` cookie (set by `/auth/login`).
 
 ## Public
