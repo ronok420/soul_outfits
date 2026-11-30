@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+@import '@fontsource-variable/manrope';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Brand tokens ---------- */
+@theme {
+  --color-ink: #0e0e0e;
+  --color-charcoal: #1a1918;
+  --color-bone: #f3efe8;
+  --color-paper: #faf8f4;
+  --color-stone: #8a847b;
+  --color-brass: #b8935a;
+  --color-brass-deep: #7f5f2b; /* brass for TEXT on light surfaces (AA) */
+  --color-oxblood: #6b1e1e;
+  --color-oxblood-soft: #e07a6e; /* oxblood for TEXT on dark surfaces (AA) */
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  --text-label: 0.75rem;
+  --tracking-label: 0.2em;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-editorial: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Semantic, theme-aware colours. `inline` makes utilities read var(--x) at the element, so scoped overrides (.force-light) work. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+}
+
+:root {
+  --bg: var(--color-bone);
+  --surface: var(--color-paper);
+  --fg: var(--color-ink);
+  --muted: #6a645b; /* 5.1:1 on bone */
+  --line: rgb(14 14 14 / 0.14);
+  --accent: var(--color-brass-deep);
+  --danger: var(--color-oxblood);
+  color-scheme: light;
+}
+.dark {
+  --bg: var(--color-ink);
+  --surface: var(--color-charcoal);
+  --fg: var(--color-bone);
+  --muted: var(--color-stone); /* 5.2:1 on ink */
+  --line: rgb(243 239 232 / 0.14);
+  --accent: var(--color-brass);
+  --danger: var(--color-oxblood-soft);
+  color-scheme: dark;
+}
+
+/* Admin content area always renders in the light palette */
+.force-light {
+  --bg: #f4f3f0; --surface: #ffffff; --fg: var(--color-ink); --muted: #5f5a52;
+  --line: rgb(14 14 14 / 0.14); --accent: var(--color-brass-deep); --danger: var(--color-oxblood);
+  color-scheme: light; color: var(--fg);
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, .font-display { font-family: var(--font-display); font-optical-sizing: none; font-variation-settings: 'opsz' 36; letter-spacing: -0.02em; }
+  ::selection { background: var(--color-brass); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  button, a, [role='button'], summary { -webkit-tap-highlight-color: transparent; }
+  img { max-width: 100%; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ---------- Editorial utilities ---------- */
+@utility label-caps { font-size: var(--text-label); letter-spacing: var(--tracking-label); text-transform: uppercase; font-weight: 600; }
+@utility hairline { border: 1px solid var(--line); }
+@utility hairline-t { border-top: 1px solid var(--line); }
+@utility hairline-b { border-bottom: 1px solid var(--line); }
+@utility display-xl { font-family: var(--font-display); font-optical-sizing: none; font-variation-settings: 'opsz' 36; font-size: clamp(3rem, 11vw, 9.5rem); line-height: 0.92; letter-spacing: -0.04em; font-weight: 400; }
+@utility display-lg { font-family: var(--font-display); font-optical-sizing: none; font-variation-settings: 'opsz' 36; font-size: clamp(2.25rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; }
+@utility display-md { font-family: var(--font-display); font-optical-sizing: none; font-variation-settings: 'opsz' 36; font-size: clamp(1.75rem, 3.4vw, 3rem); line-height: 1.05; letter-spacing: -0.02em; font-weight: 400; }
+@utility numeral { font-family: var(--font-display); font-optical-sizing: none; font-variation-settings: 'opsz' 36; font-variant-numeric: lining-nums; font-weight: 300; line-height: 1; }
+@utility tap { min-height: 44px; min-width: 44px; }
+@utility pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem); }
+@utility pb-safe-0 { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Film grain: SVG noise at ~3% on light areas */
+.grain { position: relative; isolation: isolate; }
+.grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
+}
+.dark .grain::before { opacity: 0.045; filter: invert(1); }
+
+/* Marquee (announcement bar) */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skeleton { position: relative; overflow: hidden; background: color-mix(in oklab, var(--fg) 8%, transparent); }
+.skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fg) 8%, transparent), transparent); animation: shimmer 1.4s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .marquee-track { animation: none; }
+}
+
+/* Hover label next to the (always visible) native pointer. Desktop, fine pointer, no reduced-motion only. */
+.cursor-label {
+  padding: 6px 10px; border-radius: 9999px; background: var(--color-ink); color: var(--color-bone);
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1;
+  box-shadow: 0 0 0 1px rgb(243 239 232 / 0.25); transition: opacity 0.12s linear; white-space: nowrap;
+}

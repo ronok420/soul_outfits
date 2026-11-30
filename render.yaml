@@ -1,0 +1,23 @@
+# Render blueprint for the API. Frontend goes on Vercel/Netlify (see README).
+services:
+  - type: web
+    name: soul-outfits-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: 22 }
+      - { key: MONGODB_URI, sync: false }
+      - { key: CLIENT_ORIGINS, sync: false }      # e.g. https://soul-outfits.vercel.app
+      - { key: SITE_URL, sync: false }            # same as the storefront URL
+      - { key: JWT_ACCESS_SECRET, generateValue: true }
+      - { key: JWT_REFRESH_SECRET, generateValue: true }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: COOKIE_SAMESITE, value: lax }      # storefront proxies /api to this service (same origin). Use `none` only without the proxy, see docs/07
+      - { key: STORAGE_PROVIDER, value: cloudinary }
+      - { key: CLOUDINARY_URL, sync: false }
+      - { key: PUBLIC_BASE_URL, sync: false }     # this service's URL

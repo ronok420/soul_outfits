@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order/
+
+# Replace with your real domain (see README > Deploy). The API also serves /sitemap.xml.
+Sitemap: https://YOUR-DOMAIN/sitemap.xml
