@@ -63,7 +63,7 @@ git push -u origin main
 ### Route A: Cloudinary (free)
 Render's disk is wiped on every restart, so uploaded photos must live elsewhere.
 1. Create a free account at cloudinary.com.
-2. Dashboard, **Programmable Media, API Keys**. Copy the **API environment variable**. It looks like `cloudinary://123456789012345:AbC...@your-cloud-name`. That whole string is your `CLOUDINARY_URL` secret.
+2. Dashboard: your **Cloud name** is shown at the top. Then **Settings (gear icon), API Keys**: copy the **API Key** and the **API Secret** (click the eye icon). They become `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. The secret is like a password: never commit it or paste it in chat.
 3. Free allowance is about 25 monthly "credits" of storage plus bandwidth. A full set of optimised store photos is roughly 30 MB, which is small. If you ever run out, photos stop loading, so watch the usage page.
 
 ### Route B: server disk
@@ -97,26 +97,30 @@ Option 2 (manual): **New, Web Service**, pick the repo and set:
 | `COOKIE_SECURE` | `true` |
 | `COOKIE_SAMESITE` | `lax` (the storefront proxies `/api`, see 5.3) |
 | `STORAGE_PROVIDER` | `cloudinary` |
-| `CLOUDINARY_URL` | from step 3 |
+| `CLOUDINARY_CLOUD_NAME` | your cloud name (Cloudinary dashboard, top of the page) |
+| `CLOUDINARY_API_KEY` | Cloudinary, Settings, API Keys |
+| `CLOUDINARY_API_SECRET` | same page (click the eye icon; keep it secret) |
 | `PUBLIC_BASE_URL` | this service's URL, e.g. `https://soul-outfits-api.onrender.com` |
 
 Save and let it deploy. When it is *Live*, open `https://<your-service>.onrender.com/api/v1/health`. You should see `{"success":true,"data":{"status":"ok","db":true,...}}`. If `db` is `false` or the deploy fails, read the **Logs** tab (usually the Atlas password, the `0.0.0.0/0` rule, or a missing variable).
 
-### 4.3 Load your products and the admin account
-This runs **on your own computer**, pointed at the production database and Cloudinary. Your computer is much faster than the free server, which matters because photos are converted to WebP/AVIF.
+### 4.3 Load your photos, products and the admin account
+This runs **on your own computer** (much faster than the free server, which matters because photos are converted to WebP/AVIF).
 
-1. Temporarily make a file `server/.env.production` (never commit it) with the production values: `MONGODB_URI`, the two JWT secrets, `STORAGE_PROVIDER=cloudinary`, `CLOUDINARY_URL`. (Your Atlas user needs your current IP allowed, or `0.0.0.0/0` from step 2.)
-2. Run:
+1. In `server/.env` put the **production** `MONGODB_URI` (if you use a separate production database) and your real `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. You do not need to edit `STORAGE_PROVIDER` for this step.
+2. Run the one command:
    ```bash
    cd server
-   set -a; source .env.production; set +a        # loads those variables for this terminal only
-   npx tsx src/scripts/import-assets.ts ../sweater_photo --optimize
+   npm run seed:cloudinary
+   ```
+   It tests the Cloudinary login, shows which database it will write to, and asks you to type `yes`. Then it converts and uploads about 15 photos (several minutes) and seeds the 3 categories and 3 products.
+3. Only if this is a **new database**, create the admin (prints the password once, save it):
+   ```bash
    npx tsx src/scripts/seed-admin.ts you@example.com "Your Name"
    ```
-   The first command takes several minutes (it converts about 15 photos to many sizes and uploads them). The second prints the **admin password once**: copy it to your password manager.
-3. Close the terminal (this drops the variables) and delete `.env.production`.
+4. If you used a temporary production `MONGODB_URI`, put your normal development value back in `server/.env`.
 
-> The importer does not touch your logo any more (it only rewrites it with `--logo`), so re-running it is safe.
+> Run it **once**. A second run resets those products' photos, stock, prices and featured flags to the starting values.
 
 ### 4.4 Test it from the API directly
 ```bash
@@ -308,7 +312,7 @@ Route B also: copy `/home/ubuntu/soul-uploads` (`scp -r` to your computer). Rout
 | `db: false` in health, or deploy crash "Could not connect to any servers" | Atlas Network Access missing `0.0.0.0/0` (or your server IP), wrong password, or cluster paused |
 | Admin login works then logs out / loops | Cookie issue: you skipped the proxy. Use the `/api` proxy (5.3), `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax` |
 | `CORS` error or 403 `ORIGIN_NOT_ALLOWED` | Set `CLIENT_ORIGINS=*` (works with the proxy setup), or make the list exactly equal the site URL (https, no trailing slash). `*` is refused together with `COOKIE_SAMESITE=none` because that would let other sites use your admin cookie |
-| Photos missing | Route A: `STORAGE_PROVIDER=cloudinary` and a valid `CLOUDINARY_URL`; re-run the import against production. Route B: check `UPLOAD_DIR` and the Caddy `/uploads/*` rule |
+| Photos missing | Route A: `STORAGE_PROVIDER=cloudinary` and valid `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`; re-run the import against production. Route B: check `UPLOAD_DIR` and the Caddy `/uploads/*` rule |
 | Admin photo upload fails or times out | Free server is slow or hit the proxy time limit. Use a smaller photo, or import from your computer |
 | Deploy log says out of memory | Free instance has ~512 MB. Avoid uploading several large photos at once |
 | `npm ci` fails on Render | Build command must be `npm ci --include=dev && npm run build` (TypeScript is a dev dependency) |

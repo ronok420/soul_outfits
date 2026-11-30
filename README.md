@@ -66,7 +66,7 @@ Server tests cover price tampering (rejected), out-of-stock (409, stock untouche
 | `CLIENT_ORIGINS` | Comma-separated storefront URLs allowed by CORS |
 | `COOKIE_SECURE`, `COOKIE_SAMESITE` | Dev: `false` / `lax`. Production with separate domains: `true` / `none` |
 | `STORAGE_PROVIDER` | `local` (dev, writes to `server/uploads`) or `cloudinary` (production) |
-| `CLOUDINARY_URL` | `cloudinary://KEY:SECRET@CLOUD_NAME` (required for `cloudinary`) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | From cloudinary.com, Settings, API Keys (required for `cloudinary`). `CLOUDINARY_URL=cloudinary://KEY:SECRET@CLOUD` also works instead of the three |
 | `SITE_URL` | Public storefront URL, used by `/sitemap.xml` |
 
 **client/.env**: `VITE_API_URL` (API base, ends in `/api/v1`), `VITE_ASSET_URL` (API origin for `/uploads` when using local storage), `VITE_SITE_URL` (storefront URL for Open Graph/canonical).
@@ -78,7 +78,7 @@ Full free-hosting walkthrough: [docs/07-free-deployment.md](docs/07-free-deploym
 Order: database, API, storefront, then wire CORS.
 
 1. **MongoDB Atlas**: create a free cluster, a database user, and allow the API host in Network Access.
-2. **Image storage**: local disk is wiped on most hosts, so use Cloudinary. Create a free account, copy the *API environment variable* (`CLOUDINARY_URL`).
+2. **Image storage**: local disk is wiped on most hosts, so use Cloudinary. Create a free account and copy the cloud name, API key and API secret (Settings, API Keys) into `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 3. **API on Render** (or any Node host/VPS): New, Blueprint, point at this repo (`render.yaml` is included), or create a Web Service with root `server`, build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/v1/health`. Set the env vars above. Use `COOKIE_SECURE=true`, `COOKIE_SAMESITE=none`, `STORAGE_PROVIDER=cloudinary`. VPS alternative: `server/Dockerfile`.
 4. **Seed production** from your machine, pointing `server/.env` at the production Atlas and Cloudinary (photos are uploaded to Cloudinary, not the API disk):
    ```bash

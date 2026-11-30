@@ -38,6 +38,7 @@ Design system preview: http://localhost:5173/design
 | `npm test` | Server tests (isolated test database, dropped afterwards) |
 | `npx tsx src/scripts/import-assets.ts ../sweater_photo` | Dry run: prints the photo report |
 | `npx tsx src/scripts/import-assets.ts ../sweater_photo --optimize` | Optimise photos and seed products (re-runnable) |
+| `npm run seed:cloudinary` | **One command**: checks your Cloudinary login, uploads all product photos to Cloudinary and seeds the 3 categories/products into the database in `MONGODB_URI` (asks "yes" first; add `-- --yes` to skip the question) |
 | `npx tsx src/scripts/seed-admin.ts you@mail.com "Name"` | Create or **reset** the owner admin, prints a new random password once |
 
 **Frontend (`cd client`)**

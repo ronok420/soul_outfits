@@ -30,7 +30,10 @@ export const localStorage: StorageProvider = {
   },
 };
 
-/** Cloudinary (raw delivery: bytes are served exactly as we processed them). Reads CLOUDINARY_URL. */
+/** Cloudinary (raw delivery: bytes are served exactly as we processed them). Uses CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET, or the single CLOUDINARY_URL. */
+if (env.STORAGE_PROVIDER === 'cloudinary' && env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET) {
+  cloudinary.config({ cloud_name: env.CLOUDINARY_CLOUD_NAME, api_key: env.CLOUDINARY_API_KEY, api_secret: env.CLOUDINARY_API_SECRET, secure: true });
+}
 const cloudinaryStorage: StorageProvider = {
   save(key, data) {
     return new Promise((resolve, reject) => {

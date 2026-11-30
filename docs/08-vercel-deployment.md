@@ -44,7 +44,7 @@ Do big photo batches (the first product import) from your own computer with the 
 
 ## Step 2: Cloudinary (photos), 3 minutes
 1. cloudinary.com, create a free account.
-2. Dashboard, **API Keys**, copy the **API environment variable**: `cloudinary://<key>:<secret>@<cloud-name>`. This is your `CLOUDINARY_URL` (secret).
+2. Dashboard: note your **Cloud name**. Then Settings (gear), **API Keys**: copy the **API Key** and **API Secret** (eye icon). They become `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Never commit or paste the secret.
 
 ## Step 3: Put the project on GitHub
 ```bash
@@ -72,7 +72,9 @@ MONGODB_URI=mongodb+srv://soul_prod:<PASSWORD>@cluster0.xxxxx.mongodb.net/soul_o
 JWT_ACCESS_SECRET=<64 random hex chars: run openssl rand -hex 32>
 JWT_REFRESH_SECRET=<a different 64 hex chars>
 STORAGE_PROVIDER=cloudinary
-CLOUDINARY_URL=cloudinary://<key>:<secret>@<cloud-name>
+CLOUDINARY_CLOUD_NAME=<cloud-name>
+CLOUDINARY_API_KEY=<api-key>
+CLOUDINARY_API_SECRET=<api-secret>
 COOKIE_SECURE=true
 COOKIE_SAMESITE=lax
 CLIENT_ORIGINS=*
@@ -107,19 +109,10 @@ Run this once, pointed at the production database and Cloudinary. Your computer 
 
 ```bash
 cd ~/Documents/ronoks-lab/xephyr-labs/soul_outfits/server
-# temporary file, never commit it:
-cat > .env.production <<'ENV'
-NODE_ENV=production
-MONGODB_URI=<production Atlas string>
-JWT_ACCESS_SECRET=<same value as on Vercel>
-JWT_REFRESH_SECRET=<same value as on Vercel>
-STORAGE_PROVIDER=cloudinary
-CLOUDINARY_URL=<cloudinary string>
-ENV
-set -a; source .env.production; set +a
-npx tsx src/scripts/import-assets.ts ../sweater_photo --optimize     # several minutes; uploads photos to Cloudinary
-npx tsx src/scripts/seed-admin.ts you@example.com "Your Name"         # prints the admin password ONCE, save it
-rm .env.production
+# 1. server/.env must hold the production MONGODB_URI and your CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET
+npm run seed:cloudinary          # checks Cloudinary, asks "yes", uploads photos, seeds categories and products
+# 2. only for a brand-new database:
+npx tsx src/scripts/seed-admin.ts you@example.com "Your Name"     # prints the admin password ONCE, save it
 ```
 (The first command needs your current IP to be allowed in Atlas, which `0.0.0.0/0` already covers.)
 
@@ -170,7 +163,7 @@ Photos are in Cloudinary; your original files are the `sweater_photo` folder.
 |---|---|
 | Admin login says "Origin not allowed" / any POST returns 403 `ORIGIN_NOT_ALLOWED` | `CLIENT_ORIGINS` is missing the exact site URL you are visiting (including a custom domain). Add it, redeploy |
 | Page refresh on `/shop` gives 404 | The SPA fallback in `client/vercel.json` is not applied. Use the fallback section (classic layout) |
-| Photos do not load | `STORAGE_PROVIDER=cloudinary` and a valid `CLOUDINARY_URL`; re-run step 6 |
+| Photos do not load | `STORAGE_PROVIDER=cloudinary` and valid `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`; re-run step 6 |
 | Admin photo upload fails with 413 | Photo too large and shrinking failed. Resize it to about 2400 px first |
 | Admin photo upload times out | Upload fewer/smaller photos, or import from your computer (step 6) |
 | Random `503 DB_UNAVAILABLE` | Atlas free cluster paused (click Resume in Atlas) or too many connections; wait a minute |

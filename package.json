@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "prepare": "husky || true",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "seed:cloudinary": "npm run seed:cloudinary --workspace server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
