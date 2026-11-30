@@ -54,6 +54,7 @@ export function createApp() {
   api.use('/admin/customers', adminCustomerRouter);
   api.use('/admin/analytics', adminAnalyticsRouter);
   app.use('/api/v1', api);
+  app.use('/v1', api); // same API without the /api prefix, in case the host strips the mount prefix (Vercel Services)
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,15 +1,22 @@
 {
-  "installCommand": "npm ci",
-  "buildCommand": "npm run build --workspace server && npm run build --workspace client",
-  "outputDirectory": "client/dist",
-  "functions": {
-    "api/index.js": { "maxDuration": 60, "includeFiles": "server/dist/**" }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "client": {
+      "root": "client",
+      "framework": "vite"
+    },
+    "server": {
+      "root": "server",
+      "framework": "express",
+      "buildCommand": "npm run build",
+      "entrypoint": "dist/serverless.js"
+    }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/uploads/(.*)", "destination": "/api" },
-    { "source": "/sitemap.xml", "destination": "/api" },
-    { "source": "/((?!api/|assets/|.*\\..*).*)", "destination": "/index.html" }
+    { "source": "/api/(.*)", "destination": { "service": "server" } },
+    { "source": "/uploads/(.*)", "destination": { "service": "server" } },
+    { "source": "/sitemap.xml", "destination": { "service": "server" } },
+    { "source": "/(.*)", "destination": { "service": "client" } }
   ],
   "headers": [
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },

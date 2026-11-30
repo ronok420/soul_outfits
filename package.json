@@ -25,5 +25,8 @@
     "typescript-eslint": "^8.74.0"
   },
   "lint-staged": "{\"*.{ts,tsx,js}\":[\"eslint --fix\",\"prettier --write\"],\"*.{json,css,md}\":[\"prettier --write\"]}",
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
 }

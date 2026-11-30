@@ -1,11 +1,15 @@
-# 8. Deploy frontend AND backend on Vercel (step by step)
+# 8. Deploy frontend AND backend on Vercel with Services (step by step)
 
-The whole store (React site + Express API) runs as **one Vercel project**:
-- the storefront and admin are static files,
-- the API runs as a **serverless function** (`api/index.js`, which loads the compiled `server/`),
-- database: MongoDB Atlas, photos: Cloudinary.
+The whole store (React site + Express API) is **one Vercel project** using Vercel's **Services** feature:
 
-There is **no sleeping server**. Because the site and the API share one domain, login cookies work in every browser and no CORS setup is needed.
+| Service | Folder | Framework | Public path |
+|---|---|---|---|
+| `client` | `client/` | Vite (React) | `/` (everything else) |
+| `server` | `server/` | Express | `/api/*` (plus `/uploads/*` and `/sitemap.xml`) |
+
+Database: MongoDB Atlas. Photos: Cloudinary. There is **no sleeping server**, and because both services share **one domain**, login cookies work in every browser and no CORS setup is needed.
+
+**Which Vercel option do I pick?** When you import the repo, Vercel shows *Application Preset: Services* with `client` and `server` listed. **Choose Services and import it as ONE project.** Do not create two separate projects: separate projects get two different domains, which brings back cross-site cookie and CORS problems. The two services have no need to call each other privately, so no "bindings" are used.
 
 ---
 
@@ -54,29 +58,40 @@ git remote add origin https://github.com/<you>/soul-outfits.git
 git push -u origin main
 ```
 
-## Step 4: Create the Vercel project
-1. vercel.com, sign in with GitHub, **Add New, Project**, import the repo.
-2. **Root Directory: leave it as the repository root** (`./`). Do not select `client` or `server`.
-3. **Framework Preset: Other.** Do not change the build settings: they come from `vercel.json` (build both apps, serve `client/dist`, run `api/index.js` as the API).
-4. Open **Environment Variables** and add all of these (for *Production*, *Preview* and *Development*):
+## Step 4: Create the Vercel project (Services)
+1. vercel.com, sign in with GitHub, **Add New, Project**, import `soul_outfits`.
+2. On the configure screen:
+   - **Project Name:** `soul_outfits` (this becomes `soul-outfits.vercel.app`).
+   - **Root Directory:** `./` (leave it).
+   - **Application Preset:** **Services**. You should see `client` (Vite, `/`) and `server` (Express, `/api`).
+   - The repository already contains the right `vercel.json` (services, routing, security headers), so do not override build settings.
+3. **Environment Variables.** Click *Add* or use **paste the .env contents** and paste this block after filling the values. Keep *Production and Preview* selected:
 
-| Key | Value |
-|---|---|
-| `MONGODB_URI` | the Atlas string from step 1 |
-| `JWT_ACCESS_SECRET` | 64 random hex characters (run `openssl rand -hex 32`) |
-| `JWT_REFRESH_SECRET` | a different 64 hex characters |
-| `STORAGE_PROVIDER` | `cloudinary` |
-| `CLOUDINARY_URL` | from step 2 |
-| `COOKIE_SECURE` | `true` |
-| `COOKIE_SAMESITE` | `lax` |
-| `CLIENT_ORIGINS` | `https://<project-name>.vercel.app` (your production URL, no trailing slash; add your custom domain too, comma separated, when you have one) |
-| `SITE_URL` | the same production URL |
-| `VITE_API_URL` | `/api/v1` |
-| `VITE_ASSET_URL` | *(empty)* |
-| `VITE_SITE_URL` | the same production URL |
+```
+MONGODB_URI=mongodb+srv://soul_prod:<PASSWORD>@cluster0.xxxxx.mongodb.net/soul_outfits?retryWrites=true&w=majority
+JWT_ACCESS_SECRET=<64 random hex chars: run openssl rand -hex 32>
+JWT_REFRESH_SECRET=<a different 64 hex chars>
+STORAGE_PROVIDER=cloudinary
+CLOUDINARY_URL=cloudinary://<key>:<secret>@<cloud-name>
+COOKIE_SECURE=true
+COOKIE_SAMESITE=lax
+CLIENT_ORIGINS=https://soul-outfits.vercel.app
+SITE_URL=https://soul-outfits.vercel.app
+VITE_API_URL=/api/v1
+VITE_ASSET_URL=
+VITE_SITE_URL=https://soul-outfits.vercel.app
+```
+   - Replace `soul-outfits.vercel.app` with the real production URL Vercel gives you (shown after the first deploy; if it differs, edit the three URL variables and **redeploy**). Add your custom domain later, comma separated, in `CLIENT_ORIGINS`.
+   - Vercel also supplies `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`; the API trusts those hosts automatically (so preview deployments work).
+   - Leave `VITE_ASSET_URL` empty. `VITE_*` values are read at **build** time, so changing them needs a redeploy.
+   - Each service is built separately, but the project environment variables are shared by both.
+4. Click **Deploy** (2 to 4 minutes).
 
-   Notes: Vercel also provides `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` automatically, and the API allows those hosts too. If you do not know the final URL yet, deploy once, copy the URL Vercel shows, then add it here and **redeploy**. Leave `VITE_ASSET_URL` empty (Cloudinary photos use full URLs).
-5. Click **Deploy** and wait for the build (about 2 to 4 minutes).
+### What the repository contains for this
+- `vercel.json`: the two services, the public rewrites in the right order (`/api/*`, `/uploads/*`, `/sitemap.xml` go to `server`; everything else to `client`) and security headers.
+- `server`: build command `npm run build` (TypeScript to `dist/`), entrypoint `dist/serverless.js`, which reuses one Express app and one cached database connection per warm instance. The API answers on both `/api/v1/...` and `/v1/...`, so it works whether Vercel passes the `/api` prefix to the service or strips it.
+- `client/vercel.json`: sends unknown page URLs (like `/shop`) to `index.html` so refreshing a page works.
+- `vercel.classic.json`: the previous single-project setup (static site plus one `api/index.js` function). Only used as the fallback in "If Services does not work" below.
 
 ## Step 5: Check that the API is alive
 Open `https://<project-name>.vercel.app/api/v1/health`. Expected:
@@ -84,7 +99,7 @@ Open `https://<project-name>.vercel.app/api/v1/health`. Expected:
 {"success":true,"data":{"status":"ok","db":true,"time":"..."}}
 ```
 - `503 DB_UNAVAILABLE`: Atlas rejected the connection. Check `0.0.0.0/0` in Network Access, the password and that the URI has `/soul_outfits`.
-- `404` or the home page appears at `/api/v1/health`: the build ignored `vercel.json`. Confirm *Root Directory* is the repository root and *Framework Preset* is Other, then redeploy.
+- `404`, or the home page HTML appears at `/api/v1/health`: the Services routing was not applied. Confirm *Application Preset* is Services and *Root Directory* is `./`; try `/v1/health` too. Still wrong: use the fallback below.
 - Build fails: open the failed deployment, read the log. Common causes: a missing environment variable (the API names it), or a TypeScript error from a local edit (run `npm run build --workspace server` locally first).
 
 ## Step 6: Load products and the admin account (from your computer)
@@ -122,6 +137,13 @@ Vercel, project, **Settings, Domains, Add**, follow the DNS instructions. Then:
 2. Edit `client/public/robots.txt`: put the domain in the `Sitemap:` line, commit, push.
 3. Redeploy (any push to `main` redeploys automatically).
 
+## If Services does not work (fallback)
+Services is a newer Vercel feature, and this repository's setup could not be test-deployed before writing this guide. If the deployment fails, `/api/v1/health` is not found, or pages 404 on refresh and the logs do not make the reason obvious, use the classic single-project layout, which is also included:
+1. In the repo, replace `vercel.json` with the contents of `vercel.classic.json` (`git mv -f vercel.classic.json vercel.json`), commit and push.
+2. In Vercel, project **Settings, General**, set **Framework Preset** to **Other** (create the project again with the *Other* preset if Services stays selected), Root Directory `./`.
+3. Keep the same environment variables. Deploy.
+Everything else in this guide is identical.
+
 ## Updating the site later
 `git push` to `main`. Vercel rebuilds and deploys. Pull requests get their own preview URLs (the API accepts those hosts too).
 
@@ -147,7 +169,7 @@ Photos are in Cloudinary; your original files are the `sweater_photo` folder.
 | Symptom | Fix |
 |---|---|
 | Admin login says "Origin not allowed" / any POST returns 403 `ORIGIN_NOT_ALLOWED` | `CLIENT_ORIGINS` is missing the exact site URL you are visiting (including a custom domain). Add it, redeploy |
-| Page refresh on `/shop` gives 404 | `vercel.json` not applied. Root Directory must be the repo root |
+| Page refresh on `/shop` gives 404 | The SPA fallback in `client/vercel.json` is not applied. Use the fallback section (classic layout) |
 | Photos do not load | `STORAGE_PROVIDER=cloudinary` and a valid `CLOUDINARY_URL`; re-run step 6 |
 | Admin photo upload fails with 413 | Photo too large and shrinking failed. Resize it to about 2400 px first |
 | Admin photo upload times out | Upload fewer/smaller photos, or import from your computer (step 6) |
@@ -156,4 +178,4 @@ Photos are in Cloudinary; your original files are the `sweater_photo` folder.
 | "Too many requests" for normal use | The rate limiter is per instance; if a shared office IP trips it, raise limits in `server/src/core/middleware/rateLimit.ts` |
 
 ## What I could and could not verify
-The Vercel entry file loads, answers routes, returns a clean JSON error when the database is unreachable, rejects unknown origins with 403 and accepts the Vercel production/preview hosts (checked locally with the compiled server). I have **not** run a real deployment on Vercel, so the first deploy is the real test: if anything in steps 4 to 5 behaves differently, the deployment log will say why.
+The compiled server entry loads, exports a handler, answers on both `/api/v1/...` and `/v1/...`, returns a clean JSON error when the database is unreachable, rejects unknown origins with 403 and accepts the Vercel production/preview hosts (checked locally). I have **not** run a real deployment on Vercel, and Services' exact behavior (prefix handling, entrypoint, SPA fallback) is unverified, so the first deploy is the real test: if steps 4 to 5 behave differently, the deployment log will say why, and the classic fallback is ready.
