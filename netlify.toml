@@ -5,9 +5,10 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # Live backend. Remove these two lines (and use /api/v1 with the proxy rules in client/public/_redirects) for same-origin cookies.
-  VITE_API_URL = "https://soul-outfits.onrender.com/api/v1"
-  VITE_ASSET_URL = "https://soul-outfits.onrender.com"
+  # Same-origin API: the browser calls /api/v1 on this site and Netlify forwards it to Render
+  # (rules in client/public/_redirects). This is what makes admin login (cookies) work.
+  VITE_API_URL = "/api/v1"
+  VITE_ASSET_URL = ""
 
 [[headers]]
   for = "/assets/*"
