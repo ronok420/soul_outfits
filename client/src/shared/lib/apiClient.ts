@@ -1,4 +1,7 @@
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
+import { API_BASE as BASE, ASSET_BASE } from './config';
+
+/** Cookies are only needed for the admin area. Public store calls are sent without credentials, so they work cross-origin with CLIENT_ORIGINS=*. */
+const needsCookies = (path: string) => path.startsWith('/admin') || path.startsWith('/auth');
 
 export class ApiError extends Error {
   status: number; code?: string; details?: unknown;
@@ -12,7 +15,7 @@ export interface ApiResult<T> { data: T; meta?: Record<string, any> }
 async function raw<T>(path: string, init: RequestInit = {}, retry = true): Promise<ApiResult<T>> {
   const res = await fetch(BASE + path, {
     ...init,
-    credentials: 'include',
+    credentials: needsCookies(path) ? 'include' : 'omit',
     headers: { ...(init.body && !(init.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...init.headers },
   });
   if (res.status === 401 && retry && path.startsWith('/admin')) {
@@ -32,4 +35,4 @@ export const api = {
   del: <T>(p: string) => raw<T>(p, { method: 'DELETE' }),
 };
 /** Product image URLs from the API are server-relative (/uploads/...). */
-export const assetUrl = (u?: string) => (!u ? '' : /^https?:/.test(u) ? u : (import.meta.env.VITE_ASSET_URL ?? 'http://localhost:4000') + u);
+export const assetUrl = (u?: string) => (!u ? '' : /^https?:/.test(u) ? u : ASSET_BASE + u);

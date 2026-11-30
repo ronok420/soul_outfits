@@ -21,7 +21,9 @@ function preloadFonts(): Plugin {
 export default defineConfig({
   plugins: [react(), tailwindcss(), preloadFonts()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
-  server: { port: 5173, proxy: { '/uploads': 'http://localhost:4000' } },
+  server: { port: 5173 },
+  // Local backend only: serve /uploads from it during development.
+  // server: { port: 5173, proxy: { '/uploads': 'http://localhost:4000' } },
   build: {
     rollupOptions: {
       output: {

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from '@/shared/lib/apiClient';
+import { API_BASE } from '@/shared/lib/config';
 import { toast } from '@/shared/ui';
 
 export interface Me { id: string; name: string; email: string; role: 'owner' | 'staff' }
@@ -18,14 +19,13 @@ export const notifyError = (e: unknown) => toast(errMsg(e), { tone: 'error' });
 
 /** Download a CSV through the authenticated API (cookie) as a file. */
 export async function downloadCsv(path: string, filename: string) {
-  const base = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
-  const res = await fetch(base + path, { credentials: 'include' });
+  const res = await fetch(API_BASE + path, { credentials: 'include' });
   if (!res.ok) throw new Error('Export failed');
   const url = URL.createObjectURL(await res.blob());
   const a = Object.assign(document.createElement('a'), { href: url, download: filename });
   a.click(); URL.revokeObjectURL(url);
 }
-export const apiBase = () => import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
+export const apiBase = () => API_BASE;
 
 export interface AdminSettings {
   deliveryCharges: { insideDhaka: number; outsideDhaka: number }; freeDeliveryThreshold: number | null; sizes: string[];

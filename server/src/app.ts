@@ -34,6 +34,7 @@ export function createApp() {
   app.use(hpp());
   app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR), { maxAge: '30d', immutable: true }));
 
+  app.get('/', (_req, res) => { res.json({ success: true, data: { name: 'Soul Outfits API', status: 'running', health: '/api/v1/health', products: '/api/v1/products' } }); });
   app.use(sitemapRouter);
   const api = express.Router();
   api.use(apiLimiter);

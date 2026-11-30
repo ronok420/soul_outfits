@@ -29,6 +29,20 @@ JWT_REFRESH_SECRET=<run: openssl rand -hex 32>
 Admin panel: http://localhost:5173/admin (see `04-admin-panel.md`).
 Design system preview: http://localhost:5173/design
 
+## Live backend or local backend?
+The client now talks to the **live backend** (`https://soul-outfits.onrender.com`) by default. This is set in `client/.env`:
+```
+VITE_API_URL=https://soul-outfits.onrender.com/api/v1
+VITE_ASSET_URL=https://soul-outfits.onrender.com
+# local backend: comment the two lines above, uncomment these, restart `npm run dev:client`
+# VITE_API_URL=http://localhost:4000/api/v1
+# VITE_ASSET_URL=http://localhost:4000
+```
+With the live backend you do not need to run `npm run dev:server`. You do then edit the **live** database (real orders and stock).
+`VITE_*` values are read when the client starts or builds, so restart `npm run dev:client` after changing them. On Netlify the same two values are set in `netlify.toml`.
+
+**Admin login on a different domain than the API** (for example `localhost:5173` or `yoursite.netlify.app` calling `soul-outfits.onrender.com`): the store pages work with `CLIENT_ORIGINS=*`, but the admin panel needs cookies across sites. On Render set `CLIENT_ORIGINS` to the exact site address(es), comma separated (for example `http://localhost:5173,https://yoursite.netlify.app`), `COOKIE_SAMESITE=none` and `COOKIE_SECURE=true`. Browsers that block third-party cookies (Safari, Brave) can still refuse it; the Netlify `/api` proxy in `docs/07` avoids that.
+
 ## All scripts
 **Backend (`cd server`)**
 | Command | Does |

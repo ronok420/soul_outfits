@@ -17,7 +17,8 @@ const schema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   SITE_URL: z.string().optional(),
   UPLOAD_DIR: z.string().default('uploads'),
-  PUBLIC_BASE_URL: z.string().default('http://localhost:4000'),
+  // PUBLIC_BASE_URL: z.string().default('http://localhost:4000'), // local backend
+  PUBLIC_BASE_URL: z.string().default('https://soul-outfits.onrender.com'),
 });
 
 const parsed = schema.refine((e) => !(e.CLIENT_ORIGINS.split(',').map((x) => x.trim()).includes('*') && e.COOKIE_SAMESITE === 'none'), { message: 'CLIENT_ORIGINS=* cannot be combined with COOKIE_SAMESITE=none. List your site URL(s) explicitly, or proxy /api and use lax.' }).refine((e) => !process.env.VERCEL || e.STORAGE_PROVIDER === 'cloudinary', { message: 'On Vercel set STORAGE_PROVIDER=cloudinary (the function disk is read-only and temporary)' }).refine((e) => e.STORAGE_PROVIDER !== 'cloudinary' || !!e.CLOUDINARY_URL || (!!e.CLOUDINARY_CLOUD_NAME && !!e.CLOUDINARY_API_KEY && !!e.CLOUDINARY_API_SECRET), { message: 'STORAGE_PROVIDER=cloudinary needs CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET (or CLOUDINARY_URL)' }).safeParse(process.env);

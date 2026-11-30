@@ -5,6 +5,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Live backend. Remove these two lines (and use /api/v1 with the proxy rules in client/public/_redirects) for same-origin cookies.
+  VITE_API_URL = "https://soul-outfits.onrender.com/api/v1"
+  VITE_ASSET_URL = "https://soul-outfits.onrender.com"
 
 [[headers]]
   for = "/assets/*"
