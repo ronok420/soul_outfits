@@ -16,7 +16,7 @@ export default function WishlistPage() {
       {isError ? <ErrorState onRetry={() => refetch()} /> : isLoading && slugs.length ? (
         <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">{slugs.map((s) => <ProductCardSkeleton key={s} />)}</div>
       ) : items.length ? (
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">{items.map((p) => <ProductCard key={p._id} product={p} />)}</div>
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4">{items.map((p) => <ProductCard key={p._id} product={p} level={2} />)}</div>
       ) : (
         <div className="grid place-items-center gap-4 py-24 text-center"><p className="display-md">Nothing saved yet.</p><p className="text-muted">Tap the heart on anything you like. It stays on this device.</p><Link to="/shop"><Button variant="outline">Browse the collection</Button></Link></div>
       )}

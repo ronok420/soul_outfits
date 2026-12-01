@@ -8,6 +8,7 @@ import { useIsDesktop } from '@/shared/hooks/useMediaQuery';
 import type { ProductImage } from '@/features/catalog/types';
 import { Lightbox } from './Lightbox';
 import { useFlipIn } from '../flip';
+import { GALLERY_SIZES } from '../preload';
 
 const ZOOM = 2.5;
 interface Props { images: ProductImage[]; title: string; index: number; onIndex: (i: number) => void; ratio?: string; flipSlug?: string }
@@ -47,7 +48,7 @@ export function ZoomViewer({ images, title, index, onIndex, ratio = '4/5', flipS
         }}
         data-cursor="Zoom" role="button" tabIndex={0} aria-label={`Open ${title} photo viewer`}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen(true))}>
-        <Pic image={im} ratio={ratio} sizes="(min-width:1024px) 55vw, 100vw" eager className="absolute inset-0" />
+        <Pic image={im} ratio={ratio} sizes={GALLERY_SIZES} placeholderSizes="(min-width:1024px) 300px, 70vw" eager className="absolute inset-0" />
         {desktop && hover && (
           <img src={big} alt="" aria-hidden draggable={false} onLoad={() => setZLoaded(big)}
             className="pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-200"

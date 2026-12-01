@@ -7,22 +7,30 @@
 
 /* ---------- Brand tokens ---------- */
 @theme {
-  --color-ink: #0e0e0e;
-  --color-charcoal: #1a1918;
-  --color-bone: #f3efe8;
-  --color-paper: #faf8f4;
-  --color-stone: #8a847b;
-  --color-brass: #b8935a;
-  --color-brass-deep: #7f5f2b; /* brass for TEXT on light surfaces (AA) */
+  /* Sapphire Noir & Platinum: deep navy, chrome-silver mirror surfaces, one gold accent (the logo's gold) */
+  --color-ink: #060a14;
+  --color-charcoal: #0c1424;
+  --color-midnight: #131e36;
+  --color-bone: #eef2f8;
+  --color-paper: #f8f9fc;
+  --color-stone: #8a98b4;
+  --color-brass: #d9b96e;
+  --color-brass-deep: #78581c; /* gold for TEXT on light surfaces (5.7:1) */
+  --color-gold-hi: #f5e6bd;
+  --color-gold-lo: #a07c3a;
+  --color-platinum: #dde3ee;
+  --color-chrome-lo: #6d7a94;
+  --color-sapphire: #1d3a8a;
+  --color-emerald: #0e3b36;
   --color-oxblood: #6b1e1e;
-  --color-oxblood-soft: #e07a6e; /* oxblood for TEXT on dark surfaces (AA) */
+  --color-oxblood-soft: #f0968b; /* oxblood for TEXT on dark surfaces (AA) */
 
   --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
 
   --radius-xs: 2px;
   --radius-sm: 3px;
-  --radius-md: 4px;
+  --radius-md: 6px;
 
   --text-label: 0.75rem;
   --tracking-label: 0.2em;
@@ -31,7 +39,7 @@
   --ease-editorial: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* Semantic, theme-aware colours. `inline` makes utilities read var(--x) at the element, so scoped overrides (.force-light) work. */
+/* Semantic, theme-aware colours. `inline` makes utilities read var(--x) at the element, so scoped overrides (.force-light, .stage) work. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -43,11 +51,11 @@
 }
 
 :root {
-  --bg: var(--color-bone);
-  --surface: var(--color-paper);
-  --fg: var(--color-ink);
-  --muted: #6a645b; /* 5.1:1 on bone */
-  --line: rgb(14 14 14 / 0.14);
+  --bg: #eceff4;
+  --surface: #f8f9fc;
+  --fg: #0a1020;
+  --muted: #4a5468; /* 6.6:1 on bg */
+  --line: rgb(10 16 32 / 0.14);
   --accent: var(--color-brass-deep);
   --danger: var(--color-oxblood);
   color-scheme: light;
@@ -56,8 +64,8 @@
   --bg: var(--color-ink);
   --surface: var(--color-charcoal);
   --fg: var(--color-bone);
-  --muted: var(--color-stone); /* 5.2:1 on ink */
-  --line: rgb(243 239 232 / 0.14);
+  --muted: #9aa8c2; /* 8.3:1 on ink */
+  --line: rgb(238 242 248 / 0.14);
   --accent: var(--color-brass);
   --danger: var(--color-oxblood-soft);
   color-scheme: dark;
@@ -65,7 +73,7 @@
 
 /* Admin content area always renders in the light palette */
 .force-light {
-  --bg: #f4f3f0; --surface: #ffffff; --fg: var(--color-ink); --muted: #5f5a52;
+  --bg: #f1f3f7; --surface: #ffffff; --fg: #0a1020; --muted: #4f586b;
   --line: rgb(14 14 14 / 0.14); --accent: var(--color-brass-deep); --danger: var(--color-oxblood);
   color-scheme: light; color: var(--fg);
 }
@@ -144,3 +152,84 @@ html.lenis, html.lenis body { height: auto; }
 /* Hero headline: big on tablets (single column), tuned for the split layout on desktop. Defined after .display-xl so it wins. */
 .hero-title { font-size: clamp(3rem, 10.5vw, 6.5rem); }
 @media (min-width: 1024px) { .hero-title { font-size: clamp(3rem, 7.2vw, 7.5rem); } }
+
+/* =====================================================================
+   Luxe layer: sapphire stages, chrome mirror glass, polished gold, braided rope
+   ===================================================================== */
+
+/* Dark, atmospheric surface that stays dark in BOTH themes (hero, rack, lookbook, footer). */
+.stage {
+  --bg: var(--color-ink); --surface: var(--color-charcoal); --fg: var(--color-bone);
+  --muted: #9aa8c2; --line: rgb(238 242 248 / 0.14); --accent: var(--color-brass); --danger: var(--color-oxblood-soft);
+  color-scheme: dark; color: var(--color-bone); position: relative; isolation: isolate;
+  background:
+    radial-gradient(70rem 30rem at 10% -10%, rgb(52 96 200 / 0.28), transparent 62%),
+    radial-gradient(52rem 28rem at 100% 0%, rgb(120 90 200 / 0.16), transparent 60%),
+    radial-gradient(46rem 24rem at 50% 118%, rgb(217 185 110 / 0.1), transparent 62%),
+    linear-gradient(180deg, #0a1226 0%, #060a14 100%);
+}
+/* fine chrome hairline along the top edge of every stage */
+.stage::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, transparent, rgb(221 227 238 / 0.55) 30%, rgb(217 185 110 / 0.7) 50%, rgb(221 227 238 / 0.55) 70%, transparent); }
+
+/* Chrome mirror glass: frosted, blue-tinted, bright bevelled edge */
+.glass {
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.16), rgb(150 180 255 / 0.05) 55%, rgb(255 255 255 / 0.08));
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgb(221 227 238 / 0.2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.3), 0 26px 54px -26px rgb(0 0 0 / 0.75);
+}
+.mirror-edge {
+  box-shadow: 0 0 0 1px rgb(221 227 238 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -26px 44px -30px rgb(0 0 0 / 0.55), 0 38px 74px -34px rgb(0 0 0 / 0.8);
+}
+/* polished brass picture frame (bezel) */
+.bezel { padding: 5px; background: linear-gradient(145deg, #f8ebc4 0%, #c9a257 24%, #7a5a23 48%, #e6cf95 72%, #9a7430 100%); box-shadow: 0 26px 40px -20px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(0 0 0 / 0.4); }
+.bezel-inner { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45), inset 0 8px 20px -10px rgb(0 0 0 / 0.7); }
+
+/* Light sweeping across a surface on hover */
+.sheen { position: relative; overflow: hidden; isolation: isolate; }
+.sheen::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(112deg, transparent 36%, rgb(255 255 255 / 0.32) 49%, transparent 62%);
+  transform: translateX(-130%); transition: transform 0.95s var(--ease-out-expo);
+}
+.sheen:hover::after, .group:hover .sheen::after { transform: translateX(130%); }
+
+/* Polished gold + brushed platinum text */
+.gold-text {
+  background: linear-gradient(100deg, var(--color-gold-hi) 0%, var(--color-brass) 38%, var(--color-gold-lo) 62%, var(--color-gold-hi) 100%);
+  background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: goldshift 9s linear infinite;
+}
+.chrome-text {
+  background: linear-gradient(100deg, #ffffff 0%, #c8d2e6 30%, #8c9ab6 55%, #f2f5fb 80%, #b4c0d8 100%);
+  background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: goldshift 11s linear infinite;
+}
+@keyframes goldshift { to { background-position: 220% center; } }
+.btn-gold {
+  background: linear-gradient(180deg, #f8ebc4 0%, #d9b96e 46%, #b38a3a 100%); color: #060a14;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), inset 0 -2px 0 rgb(0 0 0 / 0.16), 0 10px 26px -10px rgb(217 185 110 / 0.65);
+}
+.btn-gold:hover:not(:disabled) { filter: brightness(1.07) saturate(1.05); }
+/* chrome hairline divider */
+.chrome-rule { height: 1px; background: linear-gradient(90deg, transparent, rgb(221 227 238 / 0.6), transparent); }
+
+/* Braided gold-and-navy rope */
+.rope {
+  height: 12px; border-radius: 8px; position: relative;
+  background: repeating-linear-gradient(112deg, #13203f 0 4px, #c9a257 4px 8px, #f8ebc4 8px 10px, #8a6a2c 10px 13px, #1b2c55 13px 17px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 3px rgb(0 0 0 / 0.45), 0 12px 16px -6px rgb(0 0 0 / 0.75);
+}
+.rope::before, .rope::after { /* polished end caps */
+  content: ''; position: absolute; top: 50%; width: 30px; height: 30px; border-radius: 50%; transform: translateY(-50%);
+  background: radial-gradient(circle at 34% 28%, #fff7dc, #d9b96e 38%, #7a5a23 78%); box-shadow: 0 8px 12px -4px rgb(0 0 0 / 0.75), inset 0 -3px 5px rgb(0 0 0 / 0.35);
+}
+.rope::before { left: -8px; } .rope::after { right: -8px; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+.sway { transform-origin: 50% 0; animation: sway 6s ease-in-out infinite; }
+.lean { transform-origin: 50% 0; transform: rotate(var(--lean, 0deg)); will-change: transform; }
+.reflect-fade { -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.36), transparent 64%); mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.36), transparent 64%); }
+/* polished mirror floor under the rack */
+.mirror-floor { background: linear-gradient(180deg, rgb(150 180 255 / 0.1) 0%, rgb(6 10 20 / 0) 18%), linear-gradient(0deg, #060a14 0%, rgb(6 10 20 / 0.6) 55%, transparent 100%); }
+
+@media (prefers-reduced-motion: reduce) { .gold-text, .chrome-text { animation: none; } .sway { animation: none; } }

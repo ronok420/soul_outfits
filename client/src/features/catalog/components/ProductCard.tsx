@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { Pic } from '@/shared/ui/Pic';
+import { Tilt } from '@/shared/ui/motion';
 import { Badge, Swatch, toast } from '@/shared/ui';
 import { formatPrice } from '@/shared/lib/formatPrice';
 import { cn } from '@/shared/lib/cn';
@@ -9,12 +10,13 @@ import { useCart } from '@/features/cart/store';
 import { useWishlist } from '@/features/wishlist/store';
 import { liveImages, mainImage, totalStock } from '../api';
 import { markFlip } from '@/features/product/flip';
-import { preloadProduct } from '@/features/product/preload';
+import { preloadGalleryImage, preloadProduct } from '@/features/product/preload';
 import type { Product } from '../types';
 
-interface Props { product: Product; priority?: boolean; className?: string; ratio?: string; index?: number }
+interface Props { product: Product; priority?: boolean; className?: string; ratio?: string; index?: number; level?: 2 | 3 }
 
-export function ProductCard({ product: p, priority, className, ratio = '4/5', index }: Props) {
+export function ProductCard({ product: p, priority, className, ratio = '4/5', index, level = 3 }: Props) {
+  const H = level === 2 ? 'h2' : 'h3';
   const [vi, setVi] = useState(0);
   const [hot, setHot] = useState(false); // the on-body photo is only downloaded once the card is hovered/focused
   const imgBox = useRef<HTMLDivElement>(null);
@@ -34,9 +36,9 @@ export function ProductCard({ product: p, priority, className, ratio = '4/5', in
   };
   return (
     <article className={cn('group relative', className)} onPointerEnter={() => setHot(true)} onFocus={() => setHot(true)}>
-      <div className="relative">
-        <Link to={`/product/${p.slug}`} state={{ vi }} className="block" aria-label={p.name} data-cursor="View" onPointerEnter={preloadProduct} onFocus={preloadProduct} onClick={() => markFlip(p.slug, imgBox.current)}>
-          <div ref={imgBox} className="relative overflow-hidden rounded-xs bg-surface" style={{ aspectRatio: ratio }}>
+      <Tilt max={5} className="relative">
+        <Link to={`/product/${p.slug}`} state={{ vi }} className="block" aria-label={p.name} data-cursor="View" onPointerEnter={() => { preloadProduct(); preloadGalleryImage(main); }} onPointerDown={() => preloadGalleryImage(main)} onFocus={() => { preloadProduct(); preloadGalleryImage(main); }} onClick={() => markFlip(p.slug, imgBox.current)}>
+          <div ref={imgBox} className="mirror-edge sheen relative overflow-hidden rounded-md bg-surface" style={{ aspectRatio: ratio }}>
             <Pic image={main} ratio={ratio} sizes="(min-width:1024px) 25vw, 50vw" eager={priority} className="absolute inset-0" />
             {live && hot && <Pic image={live} ratio={ratio} sizes="(min-width:1024px) 25vw, 50vw" className="absolute inset-0 hidden opacity-0 transition-opacity duration-500 [@media(hover:hover)]:block [@media(hover:hover)]:group-hover:opacity-100" />}
           </div>
@@ -59,11 +61,11 @@ export function ProductCard({ product: p, priority, className, ratio = '4/5', in
             </div>
           </div>
         )}
-      </div>
+      </Tilt>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           {index !== undefined && <span className="label-caps mb-1 block text-muted">{String(index + 1).padStart(2, '0')}</span>}
-          <h3 className="font-sans text-[0.9375rem] font-semibold leading-tight tracking-normal"><Link to={`/product/${p.slug}`}>{p.name}</Link></h3>
+          <H className="font-sans text-[0.9375rem] font-semibold leading-tight tracking-normal"><Link to={`/product/${p.slug}`}>{p.name}</Link></H>
           <div className="-ml-2.5 flex">{p.variants.map((x, i) => <Swatch key={x._id} size="sm" hex={x.colorHex} name={x.colorName} selected={i === vi} onClick={() => setVi(i)} />)}</div>
         </div>
         <p className="shrink-0 text-[0.9375rem] font-semibold">

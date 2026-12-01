@@ -219,7 +219,7 @@ Each feature has `*.routes.ts` (paths), `*.controller.ts` (HTTP), `*.service.ts`
 
 | Feature | Main files | What it does |
 |---|---|---|
-| `home` | `HomePage`, `DragScroll` | Hero (split layout, responsive photo), category tiles, New in carousel, dark lookbook, brand story, trust row, recently viewed |
+| `home` | `HomePage`, `HangerRack`, `DragScroll` | Dark hero stage with a floating mirror-framed photo, **the Rack** (`HangerRack`: a braided gold-and-navy rope with walnut-and-brass hangers that glide continuously right to left, swing like pendulums when they start, stop or are dragged, and mirror-reflect; Pause/Play, arrows and drag; each hanger links to its product), category tiles with 3D tilt, dark lookbook, brand story, trust row, recently viewed |
 | `catalog` | `ShopPage`, `components/ProductCard`, `api.ts`, `types.ts` | Filters (colour, size, price) synced to the URL, sort, load more, mobile filter sheet. Card: colour swatches, quick add, hover photo (downloaded only on hover), wishlist |
 | `product` | `ProductPage`, `gallery/ZoomViewer`, `gallery/Lightbox`, `FitFinder`, `SizeGuide`, `flip.ts`, `preload.ts` | Product page, Studio/On-body toggle, stock-aware sizes, fit finder, WhatsApp order, JSON-LD for SEO. `ZoomViewer`: hover lens at 2.5x and swipe on phones. `Lightbox`: wheel/pinch/double-tap zoom, pan, keyboard, swipe. `flip.ts`: card-to-page photo animation |
 | `cart` | `CartDrawer`, `CartPage`, `CartLine`, `CartSummary`, `useCartLines.ts`, `store.ts` | Cart UI. `useCartLines` joins cart lines with live catalogue prices and stock |
@@ -245,7 +245,8 @@ Each feature has `*.routes.ts` (paths), `*.controller.ts` (HTTP), `*.service.ts`
 | `admins/AdminsPage` | Change password; owner manages staff |
 
 ### 5.6 Design system (`shared/ui`, `styles/globals.css`)
-- **Tokens** (`globals.css`, Tailwind `@theme`): brand colours `ink`, `charcoal`, `bone`, `paper`, `stone`, `brass`, `oxblood`, plus **semantic** colours (`bg`, `surface`, `fg`, `muted`, `line`, `accent`, `danger`) that switch for light/dark. Admin forces the light palette (`.force-light`). Fonts: Fraunces (headlines), Manrope (body). Utilities: `label-caps`, `display-xl/lg/md`, `numeral`, `hairline`, `tap` (44 px targets), `pb-safe`, film `grain`. Contrast was checked for WCAG AA.
+- **Look: "Sapphire Noir & Platinum".** Deep navy, chrome-silver mirror glass, polished gold (the logo's gold) as the single warm accent; light mode is a cool silver-pearl. `.stage` = a dark atmospheric surface that stays dark in both themes (hero, rack, lookbook, footer). `.glass` / `.mirror-edge` = frosted mirror glass; `.sheen` = light sweep on hover; `.gold-text` / `.btn-gold` = polished gold; `.rope` = the braided rope, `.bezel` = the polished brass picture frame, `.chrome-text` / `.chrome-rule` = brushed platinum; `<Tilt>` (in `motion.tsx`) = 3D tilt with moving glare; `<ReflectImg>` (in `Pic.tsx`) = mirror reflection under a photo. All of it is switched off for reduced motion and touch where it needs a mouse.
+- **Tokens** (`globals.css`, Tailwind `@theme`): brand colours `ink`, `charcoal`, `midnight`, `bone`, `paper`, `stone`, `brass`, `gold-hi`, `gold-lo`, `emerald`, `oxblood`, plus **semantic** colours (`bg`, `surface`, `fg`, `muted`, `line`, `accent`, `danger`) that switch for light/dark. Admin forces the light palette (`.force-light`). Fonts: Fraunces (headlines), Manrope (body). Utilities: `label-caps`, `display-xl/lg/md`, `numeral`, `hairline`, `tap` (44 px targets), `pb-safe`, film `grain`. Contrast was checked for WCAG AA.
 - **Components**: `Button`, `Field` (Input/Textarea/Select), `Badge`, `Skeleton`, `Swatch`, `Dialog`, `Sheet` (drawers), `Toast`, `ErrorState`, `ErrorBoundary`, `Logo`, `Portal`, `ThemeToggle`, `Pic` (responsive photo with blur-up), `motion.tsx` (Reveal wipe, Settle, SplitLines, Magnetic, hover cursor label).
 - **Hooks** (`shared/hooks`): `useFocusTrap` (modals), `useMediaQuery` (+ desktop and reduced-motion helpers), `useSeo` (title, meta, JSON-LD), `useSettings`, `useTheme`.
 
@@ -335,7 +336,8 @@ Full steps: `07-free-deployment.md` (Netlify + Render) and `08-vercel-deployment
 | Change delivery charges, sizes, size chart, fit rules, hero photo | Admin panel, Settings |
 | Add a new product | Admin, Products, New product, then add colour and photos |
 | Add another size (for example XXL) | Admin, Settings, Sizes; then set stock per colour |
-| Change brand colours | `client/src/styles/globals.css` (`@theme` tokens); check contrast |
+| Change brand colours | `client/src/styles/globals.css` (`@theme` tokens and the `:root` / `.dark` / `.stage` blocks); check contrast |
+| Change the rack (speed, items, look) | `client/src/features/home/HangerRack.tsx` (`BASE_SPEED` px/s, slot width, pendulum spring constants in the animation loop) |
 | Change the home page layout | `client/src/features/home/HomePage.tsx` |
 | Change the logo | Replace `client/public/logo-sm.png`, `logo-sm.webp`, `logo.png`, `og.png`; keep the aspect ratio in `shared/ui/Logo.tsx` (`RATIO`) |
 | Add an API endpoint | New/edit module in `server/src/modules/<x>`: `schema` (Zod), `service`, `controller`, `routes`; mount the router in `server/src/app.ts` |
