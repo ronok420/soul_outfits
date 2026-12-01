@@ -53,6 +53,7 @@ With the live backend you do not need to run `npm run dev:server`. You do then e
 | `npx tsx src/scripts/import-assets.ts ../sweater_photo` | Dry run: prints the photo report |
 | `npx tsx src/scripts/import-assets.ts ../sweater_photo --optimize` | Optimise photos and seed products (re-runnable) |
 | `npm run seed:cloudinary` | **One command**: checks your Cloudinary login, uploads all product photos to Cloudinary and seeds the 3 categories/products into the database in `MONGODB_URI` (asks "yes" first; add `-- --yes` to skip the question) |
+| `npm run seed:cloudinary -- --photos-only` | Re-encodes and re-uploads the photos with the current (smaller) settings and swaps them into the **existing** products. Stock, prices, texts and flags are not touched. Needs the originals in `sweater_photo/` (restore them with `git checkout acffff6 -- sweater_photo`) |
 | `npx tsx src/scripts/seed-admin.ts you@mail.com "Name"` | Create or **reset** the owner admin, prints a new random password once |
 
 **Frontend (`cd client`)**

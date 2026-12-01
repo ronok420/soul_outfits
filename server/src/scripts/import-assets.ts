@@ -11,6 +11,8 @@ import { Product } from '../modules/products/product.model.js';
 const args = process.argv.slice(2);
 const dir = args.find((a) => !a.startsWith('--'));
 const optimize = args.includes('--optimize');
+// --photos-only: re-encode + upload the photos and swap them into EXISTING products, leaving stock, prices, texts and flags untouched
+const photosOnly = args.includes('--photos-only');
 if (!dir) { console.error('usage: tsx src/scripts/import-assets.ts <assets-dir> [--optimize]'); process.exit(1); }
 const root = path.resolve(dir);
 
@@ -41,7 +43,7 @@ if (!optimize) { console.log('Dry run. Add --optimize to process + seed.'); proc
 await mongoose.connect(env.MONGODB_URI);
 const catDocs = new Map<string, any>();
 let sort = 0;
-for (const name of [...new Set(products.map((p) => p.name))]) { // each product line is its own category
+for (const name of photosOnly ? [] : [...new Set(products.map((p) => p.name))]) { // each product line is its own category
   const d = await Category.findOneAndUpdate(
     { slug: slugify(name) },
     { $set: { name, description: CATEGORY_INFO[name] ?? '', sortOrder: sort++, isActive: true } },
@@ -63,6 +65,13 @@ for (const p of products) {
     }
     variants.push({ colorName: v.colorName, colorHex: v.colorHex, images, sizes: SIZES.map((size) => ({ size, stock: 20 })) });
   }
+  if (photosOnly) {
+    for (const v of variants) {
+      const r = await Product.updateOne({ slug: pslug }, { $set: { 'variants.$[v].images': v.images } }, { arrayFilters: [{ 'v.colorName': v.colorName }] });
+      console.log(r.matchedCount ? `  photos replaced: ${p.name} / ${v.colorName}` : `  SKIPPED (product not in database): ${p.name}`);
+    }
+    continue;
+  }
   const cat = catDocs.get(p.name);
   await Product.findOneAndUpdate(
     { slug: pslug },
@@ -75,7 +84,7 @@ for (const p of products) {
   console.log('seeded', p.name);
 }
 // cover images: first product main per category
-for (const [name, c] of catDocs) {
+for (const [name, c] of photosOnly ? [] : catDocs) {
   const prod = await Product.findOne({ category: c._id }).lean();
   const main = prod?.variants?.[0]?.images?.find((i: any) => i.type === 'live') ?? prod?.variants?.[0]?.images?.[0];
   const f = (main as any)?.files?.at(-1);

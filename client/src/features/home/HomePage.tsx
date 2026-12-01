@@ -2,8 +2,9 @@ import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Banknote, Camera, Repeat2, Truck } from 'lucide-react';
 import { Button, Skeleton } from '@/shared/ui';
-import { Pic } from '@/shared/ui/Pic';
-import { Magnetic, Reveal, Settle, SplitLines } from '@/shared/ui/motion';
+import { Pic, ReflectImg } from '@/shared/ui/Pic';
+import { Magnetic, Reveal, Settle, SplitLines, Tilt } from '@/shared/ui/motion';
+import HangerRack from './HangerRack';
 import { preloadProduct } from '@/features/product/preload';
 import { useSeo } from '@/shared/hooks/useSeo';
 import { useSettings } from '@/shared/hooks/useSettings';
@@ -11,7 +12,6 @@ import { assetUrl } from '@/shared/lib/apiClient';
 import { liveImages, mainImage, useAllProducts, useCategories } from '@/features/catalog/api';
 import { ProductCard } from '@/features/catalog/components/ProductCard';
 import { useRecentlyViewed } from '@/features/wishlist/store';
-import { DragScroll } from './DragScroll';
 
 const trust = [
   { i: Banknote, t: 'Cash on delivery', d: 'Pay when it arrives' }, { i: Truck, t: 'Nationwide delivery', d: 'All 64 districts' },
@@ -30,34 +30,39 @@ export default function HomePage() {
   const looks = useMemo(() => (products ?? []).flatMap((p) => p.variants.flatMap((v) => liveImages(v).map((img) => ({ p, v, img })))), [products]);
   const hero = useMemo(() => looks.find((l) => l.p.slug === 'zipper-sweatshirt' && l.v.colorName === 'Black' && l.img.order === 2) ?? looks[0], [looks]);
   const lookbook = looks.slice(0, 9);
-  const newIn = (products ?? []).filter((p) => p.isNewArrival);
   const recentProducts = recent.map((s) => products?.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p).slice(0, 4);
 
   return (
     <>
-      {/* HERO: split light / dark */}
-      <section className="relative grid lg:min-h-[calc(100dvh-6.5rem)] lg:grid-cols-[1.05fr_1fr]" aria-label="Introduction">
-        <div className="relative z-10 flex flex-col gap-8 px-4 pb-10 pt-8 sm:px-8 sm:pt-12 md:gap-10 lg:justify-between lg:gap-0 lg:px-10 lg:pb-14 lg:pt-16">
-          <p className="label-caps text-muted">Soul Outfits &nbsp;/&nbsp; Menswear, Dhaka</p>
-          <div className="py-2 lg:py-0">
-            <SplitLines className="display-xl hero-title" lines={['Made for', 'the man who', <><em className="text-accent">doesn't</em> need</>, 'to shout.']} />
+      {/* HERO: dark stage, floating mirror-framed photo */}
+      <section className="stage relative overflow-hidden" aria-label="Introduction">
+        <div className="mx-auto grid max-w-[1500px] items-center gap-10 px-4 pb-12 pt-8 sm:px-8 sm:pt-12 lg:min-h-[calc(100dvh-8rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:px-10 lg:pb-6 lg:pt-12">
+          <div className="relative z-10 flex flex-col gap-8 lg:gap-12">
+            <p className="label-caps text-muted">Soul Outfits &nbsp;/&nbsp; Menswear, Dhaka</p>
+            <SplitLines className="display-xl hero-title" lines={['Made for', 'the man who', <><em className="gold-text">doesn't</em> need</>, 'to shout.']} />
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:max-w-md lg:flex-col lg:items-start">
+              <p className="max-w-xs text-[1.0625rem] leading-relaxed text-muted">Heavyweight sweatshirts and brushed checks. Cut clean, built to last. Pay when it arrives.</p>
+              <Magnetic><Link to="/shop"><Button size="lg" variant="brass">Shop the collection</Button></Link></Magnetic>
+            </div>
           </div>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:max-w-md lg:flex-col lg:items-start">
-            <p className="max-w-xs text-[1.0625rem] leading-relaxed text-muted">Heavyweight sweatshirts and brushed checks. Cut clean, built to last. Pay when it arrives.</p>
-            <Magnetic><Link to="/shop"><Button size="lg" variant="primary">Shop the collection</Button></Link></Magnetic>
+          <div className="relative mx-auto w-full max-w-[540px] lg:max-w-[600px]">
+            <Tilt max={6} className="mirror-edge sheen relative aspect-[4/5] overflow-hidden rounded-md bg-charcoal">
+              {slide?.image ? (
+                <Link to={slide.link || '/shop'} aria-label={slide.headline} className="absolute inset-0 block" data-cursor="View"><Settle className="size-full"><img src={assetUrl(slide.image)} alt={slide.headline} className="size-full object-cover object-[50%_30%]" fetchPriority="high" /></Settle></Link>
+              ) : hero ? (
+                <Link to={`/product/${hero.p.slug}`} aria-label={`${hero.p.name}, shop this look`} className="absolute inset-0 block" data-cursor="View" onPointerEnter={preloadProduct}>
+                  <Settle className="size-full"><Pic image={hero.img} ratio="4/5" eager sizes="(min-width:1024px) 600px, 100vw" fit="cover" className="size-full" imgClassName="object-[50%_30%]" /></Settle>
+                </Link>
+              ) : <Skeleton className="absolute inset-0 rounded-none bg-white/10" />}
+              <div className="glass pointer-events-none absolute bottom-3 left-3 z-[4] rounded-sm px-3.5 py-2.5 text-bone lg:bottom-5 lg:left-5"><p className="label-caps text-[0.625rem] text-muted">Now wearing</p><p className="text-sm font-semibold">{slide?.image ? slide.headline : `${hero?.p.name} · ${hero?.v.colorName}`}</p></div>
+            </Tilt>
+            {!slide?.image && <ReflectImg image={hero?.img} className="mt-2" depth={0.3} />}
           </div>
-        </div>
-        <div className="relative aspect-[4/5] overflow-hidden bg-ink sm:aspect-[5/4] md:aspect-[4/3] lg:aspect-auto">
-          {slide?.image ? (
-            <Link to={slide.link || '/shop'} aria-label={slide.headline} className="absolute inset-0 block" data-cursor="View"><Settle className="size-full"><img src={assetUrl(slide.image)} alt={slide.headline} className="size-full object-cover object-[50%_30%]" fetchPriority="high" /></Settle></Link>
-          ) : hero ? (
-            <Link to={`/product/${hero.p.slug}`} aria-label={`${hero.p.name}, shop this look`} className="absolute inset-0 block" data-cursor="View" onPointerEnter={preloadProduct}>
-              <Settle className="size-full"><Pic image={hero.img} ratio="4/5" eager sizes="(min-width:1024px) 50vw, 100vw" fit="cover" className="size-full" imgClassName="object-[50%_30%]" /></Settle>
-            </Link>
-          ) : <Skeleton className="absolute inset-0 rounded-none" />}
-          <div className="pointer-events-none absolute bottom-4 left-4 rounded-xs bg-ink/85 px-3 py-2 text-bone lg:bottom-8 lg:left-8"><p className="label-caps text-[0.625rem] text-stone">Now wearing</p><p className="text-sm font-semibold">{slide?.image ? slide.headline : `${hero?.p.name} · ${hero?.v.colorName}`}</p></div>
         </div>
       </section>
+
+      {/* THE RACK: rope + hangers */}
+      <HangerRack />
 
       {/* CATEGORIES */}
       <section className="mx-auto max-w-[1500px] px-4 pt-28 lg:px-10 lg:pt-40" aria-labelledby="cats">
@@ -68,28 +73,20 @@ export default function HomePage() {
             const img = mainImage(p?.variants[0]);
             const layout = ['lg:col-span-7 lg:row-span-2', 'lg:col-span-5', 'lg:col-span-5 lg:col-start-8'][i];
             return (
-              <Reveal key={c._id} className={layout} delay={i * 0.12}><Link to={`/shop?category=${c.slug}`} className="group relative block overflow-hidden rounded-xs bg-surface" data-cursor="View">
+              <Reveal key={c._id} className={`${layout} h-full`} delay={i * 0.12}><Tilt max={4} className="h-full"><Link to={`/shop?category=${c.slug}`} className="group mirror-edge sheen relative block h-full overflow-hidden rounded-md bg-surface" data-cursor="View">
                 <Pic image={img} ratio={i === 0 ? '4/5' : '5/4'} sizes="(min-width:1024px) 50vw, 100vw" className="size-full transition-transform duration-700 group-hover:scale-[1.03]" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink/80 to-transparent p-5 text-bone">
                   <div><span className="numeral text-5xl text-brass">{String(i + 1).padStart(2, '0')}</span><h3 className="display-md mt-1">{c.name}</h3></div>
                   <ArrowUpRight className="mb-1 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                 </div>
-              </Link></Reveal>
+              </Link></Tilt></Reveal>
             );
           })}
         </div>
       </section>
 
-      {/* NEW IN */}
-      {newIn.length > 0 && (
-        <section className="mt-28 lg:mt-40" aria-labelledby="newin">
-          <div className="mx-auto flex max-w-[1500px] items-end justify-between px-4 pb-8 lg:px-10"><div><p className="label-caps text-muted">Just landed</p><h2 id="newin" className="display-lg mt-2">New in</h2></div><p className="label-caps hidden text-muted sm:block">Drag to explore</p></div>
-          <DragScroll className="px-4 lg:px-10">{newIn.map((p) => <div key={p._id} className="w-[68vw] shrink-0 snap-start sm:w-[38vw] lg:w-[22vw] xl:w-[19vw]"><ProductCard product={p} /></div>)}</DragScroll>
-        </section>
-      )}
-
       {/* LOOKBOOK (dark) */}
-      <section className="mt-28 bg-ink py-24 text-bone lg:mt-40 lg:py-36" aria-labelledby="lookbook">
+      <section className="stage mt-28 py-24 lg:mt-40 lg:py-36" aria-labelledby="lookbook">
         <div className="mx-auto max-w-[1500px] px-4 lg:px-10">
           <div className="mb-14 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end"><div><p className="label-caps text-stone">Lookbook</p><h2 id="lookbook" className="display-lg mt-3 max-w-2xl">Worn in the <em className="text-brass">open air.</em></h2></div><p className="max-w-xs text-bone/70">No studio tricks. Real light, real fields, real people. Tap a look to shop it.</p></div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">

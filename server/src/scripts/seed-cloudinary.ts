@@ -2,6 +2,7 @@
  * One command to put the store's photos on Cloudinary and (re)create the catalogue in the database:
  *   npm run seed:cloudinary            asks for confirmation first
  *   npm run seed:cloudinary -- --yes   no question asked
+ *   npm run seed:cloudinary -- --photos-only   re-upload photos only (keeps stock, prices, texts)
  * Reads server/.env (or variables already exported in the terminal). STORAGE_PROVIDER is forced to cloudinary here,
  * so you do not need to edit it in .env just for this run.
  */
@@ -20,6 +21,7 @@ if (hasThree && [e.CLOUDINARY_CLOUD_NAME, e.CLOUDINARY_API_KEY, e.CLOUDINARY_API
 if (!e.MONGODB_URI) fail('MONGODB_URI is missing in server/.env.');
 process.env.STORAGE_PROVIDER = 'cloudinary';
 
+const photosOnly = process.argv.includes('--photos-only');
 const assets = path.resolve(import.meta.dirname, '../../../sweater_photo');
 const { default: fs } = await import('node:fs');
 if (!fs.existsSync(assets)) fail(`Photo folder not found: ${assets}`);
@@ -53,8 +55,11 @@ await mongoose.disconnect();
 console.log(`\n  Photos from : ${assets}`);
 console.log(`  Upload to   : Cloudinary cloud "${cloud}" (folder products/)`);
 console.log(`  Database    : ${db}  (${existing} product${existing === 1 ? '' : 's'} there now)`);
-console.log('  This will create/refresh the 3 categories and 3 products. It RESETS those products\' photos, stock (20 per size),');
-console.log('  prices and featured flags to the starting values. Edits made in the admin panel to them will be lost.\n');
+if (photosOnly) console.log('  PHOTOS ONLY: re-encodes the photos and swaps them into the existing products. Stock, prices, texts and flags are NOT touched.\n');
+else {
+  console.log('  This will create/refresh the 3 categories and 3 products. It RESETS those products\' photos, stock (20 per size),');
+  console.log('  prices and featured flags to the starting values. Edits made in the admin panel to them will be lost.\n');
+}
 if (!process.argv.includes('--yes')) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const a = (await rl.question('  Type "yes" to continue: ')).trim().toLowerCase();
@@ -64,7 +69,7 @@ if (!process.argv.includes('--yes')) {
 
 // 4. run the importer (same code as import-assets --optimize)
 console.log('\n  Converting and uploading photos. This takes several minutes, please wait...\n');
-process.argv = [process.argv[0]!, process.argv[1]!, assets, '--optimize'];
+process.argv = [process.argv[0]!, process.argv[1]!, assets, '--optimize', ...(photosOnly ? ['--photos-only'] : [])];
 await import('./import-assets.js');
 
 console.log('\n  ✓ Finished. Check: <your API>/api/v1/products  (photo links should start with https://res.cloudinary.com/' + cloud + '/)');

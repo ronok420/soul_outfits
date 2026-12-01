@@ -84,7 +84,7 @@ export default function ShopPage() {
           {q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
             <>
               <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3">
-                {q.isLoading ? Array.from({ length: 6 }, (_, i) => <ProductCardSkeleton key={i} />) : items.map((p, i) => <ProductCard key={p._id} product={p} priority={i < 3} />)}
+                {q.isLoading ? Array.from({ length: 6 }, (_, i) => <ProductCardSkeleton key={i} />) : items.map((p, i) => <ProductCard key={p._id} product={p} priority={i < 3} level={2} />)}
               </div>
               {!q.isLoading && items.length === 0 && (
                 <div className="py-24 text-center"><h2 className="display-md">Nothing matches.</h2><p className="mt-3 text-muted">Loosen a filter and try again.</p><Button className="mt-6" variant="outline" onClick={clear}>Clear filters</Button></div>

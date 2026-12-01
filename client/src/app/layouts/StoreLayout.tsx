@@ -41,7 +41,7 @@ function CartButton() {
 
 function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ink text-bone [--accent:var(--color-brass)] [--fg:var(--color-bone)] [--line:rgb(243_239_232/0.12)]">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-bone backdrop-blur-xl [--accent:var(--color-brass)] [--fg:var(--color-bone)] [--line:rgb(243_239_232/0.12)]">
       <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between gap-6 px-4 lg:px-10">
         <Link to="/" aria-label="Soul Outfits home"><Logo height={46} /></Link>
         <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
@@ -62,7 +62,7 @@ function Header() {
 function Footer() {
   const { data } = useSettings();
   return (
-    <footer className="mt-32 bg-ink text-bone">
+    <footer className="stage mt-32">
       <div className="mx-auto grid max-w-[1500px] gap-14 px-4 py-20 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10">
         <div>
           <Logo height={104} />
