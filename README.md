@@ -11,6 +11,7 @@ The server recalculates every price and total from the database at order time an
 
 ## Documentation
 Detailed guides are in [`docs/`](docs/):
+0. [Codebase guide, A to Z](docs/09-codebase-guide.md) (start here to understand the code)
 1. [Getting started and troubleshooting](docs/01-getting-started.md) (how to run, all scripts, the Atlas connection error)
 2. [Architecture](docs/02-architecture.md)
 3. [Storefront features](docs/03-storefront-features.md)

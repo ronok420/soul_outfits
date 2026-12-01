@@ -2,6 +2,7 @@
 
 | File | Read it for |
 |---|---|
+| [09-codebase-guide.md](09-codebase-guide.md) | **The whole codebase A to Z**: every folder and file, how backend and frontend work, request flows, config, security, recipes |
 | [01-getting-started.md](01-getting-started.md) | Running frontend and backend, every script, fixing the MongoDB Atlas error |
 | [02-architecture.md](02-architecture.md) | Folder layout, how data flows, the price/stock rules |
 | [03-storefront-features.md](03-storefront-features.md) | Every customer-facing feature |
